@@ -449,6 +449,10 @@ pub struct ExamView {
 }
 
 pub fn overview() -> Overview {
+    overview_on(laravel::time::today())
+}
+
+fn overview_on(today: laravel::time::civil::Date) -> Overview {
     let semesters: Vec<SemesterView> = SEMESTERS
         .iter()
         .enumerate()
@@ -470,7 +474,7 @@ pub fn overview() -> Overview {
         active_semester,
         program_total_credits: PROGRAM_TOTAL_CREDITS,
         semesters,
-        exams: exam_views(),
+        exams: exam_views(today),
     }
 }
 
@@ -617,9 +621,7 @@ fn attendance_status(percentage: f64, total_meetings: u32) -> String {
     }
 }
 
-fn exam_views() -> Vec<ExamView> {
-    let today = laravel::time::today();
-
+fn exam_views(today: laravel::time::civil::Date) -> Vec<ExamView> {
     let mut exams: Vec<ExamView> = EXAMS
         .iter()
         .map(|exam| {
@@ -672,4 +674,41 @@ fn is_passing(grade_point: f64) -> bool {
 
 pub fn format_number(value: f64) -> String {
     format!("{value:.2}").replace('.', ",")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn overview_has_expected_totals() {
+        let overview = overview_on(laravel::time::civil::date(2026, 6, 12));
+        let active = overview.semesters.last().expect("active semester");
+
+        assert_eq!(overview.student.simulation_code, "SIM-001");
+        assert_eq!(overview.active_semester, "SEM-4");
+        assert_eq!(active.cumulative_credits_taken, 55);
+        assert_eq!(active.cumulative_credits_passed, 49);
+        assert_eq!(format_number(active.cumulative_gpa), "3,39");
+    }
+
+    #[test]
+    fn semester_gpa_and_retake_are_computed() {
+        let overview = overview_on(laravel::time::civil::date(2026, 6, 12));
+        let sem3 = &overview.semesters[2];
+        let sem2 = &overview.semesters[1];
+
+        assert_eq!(format_number(sem3.gpa), "2,68");
+        assert_eq!(format_number(sem2.gpa), "3,57");
+        assert_eq!(sem3.focus_courses.len(), 2);
+        assert!(sem3.focus_courses.iter().any(|c| c.name == "Basis Data Lanjut" && c.status == "Mengulang"));
+        assert!(sem3.focus_courses.iter().any(|c| c.name == "Jaringan Komputer" && c.status == "Belum lulus"));
+    }
+
+    #[test]
+    fn exams_are_sorted_and_relative() {
+        let exams = exam_views(laravel::time::civil::date(2026, 6, 12));
+        assert!(exams.windows(2).all(|pair| pair[0].days_until <= pair[1].days_until));
+        assert!(exams.iter().any(|exam| exam.course_name == "Pengantar Sistem Informasi" && exam.days_until == -3));
+    }
 }
