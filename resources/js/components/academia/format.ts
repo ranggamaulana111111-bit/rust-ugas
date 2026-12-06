@@ -3,7 +3,8 @@ export function formatGpa(value: number): string {
 }
 
 export function formatPercent(value: number): string {
-    return `${Math.round(value)}%`;
+    const formatted = value.toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+    return `${formatted}%`;
 }
 
 export function shortSemester(label: string): string {
