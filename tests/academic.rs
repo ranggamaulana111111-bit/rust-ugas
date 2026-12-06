@@ -28,7 +28,7 @@ async fn agent_reports_semester_gpa(app: Application) {
         .assert_ok()
         .assert_json(json!({
             "intent": "semester_gpa",
-            "answer": "IP Anda pada Semester 3 adalah 2,68. IPK kumulatif sampai semester ini 3,32."
+            "answer": "IP Anda pada Semester 3 adalah 2,68. IPK kumulatif sampai semester ini 3,28."
         }));
 }
 
@@ -61,7 +61,7 @@ async fn agent_reports_attendance(app: Application) {
         .assert_ok()
         .assert_json(json!({
             "intent": "attendance",
-            "answer": "Kehadiran Anda pada Semester 4 sebesar 92% (11 dari 12 pertemuan), status Baik."
+            "answer": "Kehadiran Anda pada Semester 4 sebesar 91,67% (11 dari 12 pertemuan), status Baik."
         }));
 }
 
