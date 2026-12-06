@@ -1,10 +1,10 @@
 use laravel::http::middleware::PreventRequestForgery;
 use laravel::prelude::*;
 
-use crate::http::handlers::{tasks, welcome};
+use crate::http::handlers::{dashboard, tasks};
 
 pub fn routes(route: &mut Router) {
-    route.get("/", welcome::show);
+    route.get("/", dashboard::show);
 
     route.get("/tasks", tasks::index);
     route.post("/tasks", tasks::store);

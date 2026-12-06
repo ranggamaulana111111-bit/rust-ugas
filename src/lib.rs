@@ -1,3 +1,4 @@
+pub mod academic;
 mod app;
 pub mod config;
 mod console;
