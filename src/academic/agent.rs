@@ -134,12 +134,11 @@ fn detected_semester_number(question: &str) -> Option<u32> {
     let tokens: Vec<&str> = question.split(' ').collect();
 
     for (index, token) in tokens.iter().enumerate() {
-        if *token == "semester" {
-            if let Some(next) = tokens.get(index + 1) {
-                if let Some(number) = semester_word(next) {
-                    return Some(number);
-                }
-            }
+        if *token == "semester"
+            && let Some(next) = tokens.get(index + 1)
+            && let Some(number) = semester_word(next)
+        {
+            return Some(number);
         }
     }
 
