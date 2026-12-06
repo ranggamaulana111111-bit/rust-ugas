@@ -523,8 +523,7 @@ fn semester_view(semester: &SemesterInfo, index: usize) -> SemesterView {
 
 fn latest_attempts(through_index: usize) -> Vec<&'static ResultInfo> {
     let through = SEMESTERS[through_index].number;
-    let mut latest: std::collections::BTreeMap<&'static str, &'static ResultInfo> =
-        std::collections::BTreeMap::new();
+    let mut latest: std::collections::BTreeMap<&'static str, &'static ResultInfo> = std::collections::BTreeMap::new();
 
     for result in RESULTS {
         let Some(semester) = semester_by_code(result.semester_code) else {
@@ -701,14 +700,26 @@ mod tests {
         assert_eq!(format_number(sem3.gpa), "2,68");
         assert_eq!(format_number(sem2.gpa), "3,57");
         assert_eq!(sem3.focus_courses.len(), 2);
-        assert!(sem3.focus_courses.iter().any(|c| c.name == "Basis Data Lanjut" && c.status == "Mengulang"));
-        assert!(sem3.focus_courses.iter().any(|c| c.name == "Jaringan Komputer" && c.status == "Belum lulus"));
+        assert!(
+            sem3.focus_courses
+                .iter()
+                .any(|c| c.name == "Basis Data Lanjut" && c.status == "Mengulang")
+        );
+        assert!(
+            sem3.focus_courses
+                .iter()
+                .any(|c| c.name == "Jaringan Komputer" && c.status == "Belum lulus")
+        );
     }
 
     #[test]
     fn exams_are_sorted_and_relative() {
         let exams = exam_views(laravel::time::civil::date(2026, 6, 12));
         assert!(exams.windows(2).all(|pair| pair[0].days_until <= pair[1].days_until));
-        assert!(exams.iter().any(|exam| exam.course_name == "Pengantar Sistem Informasi" && exam.days_until == -3));
+        assert!(
+            exams
+                .iter()
+                .any(|exam| exam.course_name == "Pengantar Sistem Informasi" && exam.days_until == -3)
+        );
     }
 }

@@ -76,7 +76,11 @@ fn detect_intent(question: &str) -> Intent {
         return Intent::Gpa;
     }
 
-    if question.contains("hadir") || question.contains("kehadiran") || question.contains("absensi") || has_word(question, "absen") {
+    if question.contains("hadir")
+        || question.contains("kehadiran")
+        || question.contains("absensi")
+        || has_word(question, "absen")
+    {
         return Intent::Attendance;
     }
 
